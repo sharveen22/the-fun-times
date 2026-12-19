@@ -5,102 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The Fun Times</title>
-<meta name="description" content="Puzzles, games and comics. Flip through issue 1!">
+<meta name="description" content="Puzzles, games and comics. Open up issue 1!">
 <meta property="og:title" content="The Fun Times, issue 1">
 <meta property="og:description" content="Puzzles, games and comics. Can you open the big door?">
 <link rel="icon" href="cover.jpg">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0057B8;color:#fff;font-family:"Comic Neue","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:700}
-body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;perspective:2600px;padding:14px;touch-action:pan-y pinch-zoom}
-#book{position:relative;width:calc(var(--w)*var(--n));height:var(--h);transform-style:preserve-3d;transition:transform .8s ease}
-.leaf{position:absolute;top:0;right:0;width:var(--w);height:var(--h);transform-origin:left center;transform-style:preserve-3d;transition:transform .8s ease}
-.leaf.over{transform:rotateY(-180deg)}
-.face{position:absolute;inset:0;padding:0;border:0;background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:zoom-in;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-.face.back{transform:rotateY(180deg)}
-.face img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-.face:focus-visible{outline:5px solid #FFD800;outline-offset:-5px}
-nav{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px max(14px,env(safe-area-inset-bottom))}
-.b{font:inherit;font-size:20px;min-height:52px;padding:0 20px;border:4px solid #111;border-radius:14px;background:#FFD800;color:#111;cursor:pointer;box-shadow:3px 3px 0 #111}
-.b:active{transform:translate(3px,3px);box-shadow:none}
-.b:disabled{opacity:.35;cursor:default}
-.b:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#where{min-width:118px;text-align:center;font-size:18px;line-height:1.2}
-#tip{flex:none;text-align:center;margin:12px 12px 0;font-size:18px}
-#print{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));background:#fff;font-size:17px}
-dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#111}
+html,body{margin:0;height:100%;background:#6f4d33 url(table.jpg) center/cover;color:#fff;font-family:"Comic Neue","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:700}
+body{height:100dvh;overflow:hidden;position:relative}
+#view{position:absolute;inset:0;touch-action:pan-y pinch-zoom;cursor:pointer;outline-offset:-6px}
+#view canvas{display:block;width:100%;height:100%}
+nav{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+.b{pointer-events:auto;font:inherit;font-size:19px;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:#f3eee0;color:#222;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.b:active{transform:translateY(1px)}
+.b:disabled{opacity:.4;cursor:default}
+.b:focus-visible,#view:focus-visible{outline:4px solid #FFD800}
+#where{min-width:118px;text-align:center;font-size:17px;line-height:1.2;background:rgba(30,18,10,.72);border-radius:10px;padding:9px 12px}
+#tip{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;font-size:17px;background:rgba(30,18,10,.72);border-radius:10px;padding:7px 14px;white-space:nowrap;pointer-events:none}
+#print{position:absolute;right:14px;bottom:max(12px,env(safe-area-inset-bottom));font-size:16px}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#3d2a1c}
 #scroll{width:100%;height:100%;overflow:auto}
 #scroll img{display:block;margin:0 auto;width:max(100vw,780px);max-width:none;cursor:zoom-out}
 @media(min-width:1300px){#scroll img{width:1300px}}
 #close{position:fixed;top:14px;right:14px}
 #paper{display:none}
-@media(max-width:800px){#print{display:none}.b{padding:0 15px;font-size:18px}#where{min-width:92px}}
-@media(prefers-reduced-motion:reduce){#book,.leaf{transition:none}}
+@media(max-width:800px){#print{display:none}.b{padding:0 16px;font-size:18px}#where{min-width:96px;font-size:16px}}
+.flat{overflow:auto!important}
+.flat #view,.flat nav,.flat #tip{display:none}
+.flat #paper{display:block;max-width:900px;margin:auto}
+#paper img{display:block;width:100%}
 @media print{
 @page{size:A3 portrait;margin:0}
 html,body{display:block;height:auto;overflow:visible;background:#fff}
-#tip,#stage,nav,#print,dialog{display:none!important}
-#paper{display:block}
-#paper img{display:block;width:100%;height:100vh;object-fit:contain;break-after:page;break-inside:avoid}
+#tip,#view,nav,#print,dialog{display:none!important}
+#paper{display:block!important;max-width:none}
+#paper img{height:100vh;object-fit:contain;break-after:page;break-inside:avoid}
 #paper img:last-child{break-after:auto}
 }
 </style>
 </head>
 <body>
-<p id="tip">Tap a page to make it bigger!</p>
-<main id="stage"><div id="book"></div></main>
+<main id="view" tabindex="0" role="img" aria-label="The Fun Times newspaper, folded in half on a table"></main>
+<p id="tip">Tap the paper to open it!</p>
 <nav aria-label="Turn the pages">
 <button class="b" id="prev">Back</button>
 <div id="where" aria-live="polite"></div>
-<button class="b" id="next">Next</button>
+<button class="b" id="next">Open</button>
 </nav>
 <button class="b" id="print">Print it</button>
 <dialog id="zoom" aria-label="Big page"><div id="scroll"><img alt=""></div><button class="b" id="close">Close</button></dialog>
-<div id="paper" aria-hidden="true"></div>
-<script>
-const ALT=['Front page: can you help us open the big door?','Word games: which words go together, and big words','Picture crossword and picture sums','Mystery comic: who knocked down the castle?','Picture sudoku, number sudoku and draw it in one go','Race to the Top board game, left half','Race to the Top board game, right half','Number games: the coin machine, move one stick, make 24','Make a brainrot character','Glitched, a new comic','Puzzles by you','Back page: the secret word, a magic trick and the answers'];
-const $=s=>document.getElementById(s),N=ALT.length,book=$('book'),stage=$('stage'),root=document.documentElement;
-const src=p=>`pages/${p}.jpg`;
-let two=null,leaves=[],at=0,timers=new Map(),top_=100;
-function face(p,back){const b=document.createElement('button');b.className='face'+(back?' back':'');b.setAttribute('aria-label','Make page '+p+' bigger. '+ALT[p-1]);
-  const i=new Image();i.src=src(p);i.alt='';i.draggable=false;b.append(i);b.onclick=e=>open_(p,e,b);return b}
-function build(){
-  const page=two===null?1:firstPage();
-  two=innerWidth>innerHeight*1.05&&innerWidth>700;
-  book.textContent='';leaves=[];timers.forEach(clearTimeout);timers.clear();
-  for(let p=1;p<=N;p+=two?2:1){const l=document.createElement('div');l.className='leaf';l.append(face(p));
-    if(two)l.append(face(p+1,true));else{const k=document.createElement('div');k.className='face back';l.append(k)}
-    book.append(l);leaves.push(l)}
-  at=two?Math.floor(page/2):page-1;book.style.transition="none";size();draw();void book.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>book.style.transition=""))}
-const last=()=>two?N/2:N-1;
-const firstPage=()=>two?Math.max(1,at*2):at+1;
-function size(){const W=stage.clientWidth-28,H=stage.clientHeight-28,n=two?2:1,r=1123/1587,h=Math.min(H,W/n/r);
-  root.style.setProperty('--h',h+'px');root.style.setProperty('--w',h*r+'px');root.style.setProperty('--n',n)}
-function rest(i){leaves[i].style.zIndex=i<at?i+1:N-i;if(!two)leaves[i].style.visibility=i<at?'hidden':'visible'}
-function shown(){return two?(at===0?[1]:at===last()?[N]:[at*2,at*2+1]):[at+1]}
-function draw(){leaves.forEach((l,i)=>{l.classList.toggle('over',i<at);if(!timers.has(i))rest(i)});
-  book.style.transform=two?`translateX(${at===0?-25:at===last()?25:0}%)`:'';
-  const s=shown();$('where').textContent=s.length>1?`Pages ${s[0]} and ${s[1]}`:`Page ${s[0]} of ${N}`;
-  $('prev').disabled=at===0;$('next').disabled=at===last();
-  leaves.forEach((l,i)=>l.querySelectorAll('button').forEach((b,j)=>{const p=two?i*2+1+j:i+1,v=s.includes(p);b.tabIndex=v?0:-1;b.setAttribute('aria-hidden',!v);b.style.pointerEvents=v?'':'none'}))}
-function go(d){const to=at+d;if(to<0||to>last())return;const i=d>0?at:to,l=leaves[i];
-  clearTimeout(timers.get(i));l.style.visibility='visible';l.style.zIndex=++top_;void l.offsetWidth;at=to;
-  timers.set(i,setTimeout(()=>{timers.delete(i);rest(i)},820));draw()}
-$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
-addEventListener('keydown',e=>{if($('zoom').open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
-let x0=null,y0=0,swiped=false;
-stage.addEventListener('pointerdown',e=>{swiped=false;x0=e.isPrimary&&(!window.visualViewport||visualViewport.scale<1.05)?e.clientX:null;y0=e.clientY});
-addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){swiped=true;go(dx<0?1:-1);setTimeout(()=>swiped=false,60)}});
-addEventListener('pointercancel',()=>x0=null);
-function open_(p,e,b){if(swiped)return;const r=b.getBoundingClientRect(),fx=e.detail?(e.clientX-r.left)/r.width:0,fy=e.detail?(e.clientY-r.top)/r.height:0;
-  const im=$('scroll').firstChild;im.src=src(p);im.alt='Page '+p+'. '+ALT[p-1];$('zoom').showModal();
-  const c=$('scroll'),place=()=>{c.scrollLeft=fx*im.offsetWidth-c.clientWidth/2;c.scrollTop=fy*im.offsetHeight-c.clientHeight/2};im.decode().then(place,place)}
-$('close').onclick=$('scroll').firstChild.onclick=()=>$('zoom').close();
-for(let p=1;p<=N;p++){const i=new Image();i.src=src(p);i.alt='';$('paper').append(i)}
-$('print').onclick=()=>print();
-addEventListener('resize',()=>{const t=innerWidth>innerHeight*1.05&&innerWidth>700;t!==two?build():size()});
-build();
-</script>
+<div id="paper"></div>
+<script type="module" src="paper.js?v=2"></script>
 </body>
 </html>
