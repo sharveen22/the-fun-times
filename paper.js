@@ -1,12 +1,14 @@
 import * as T from './three.module.min.js';
-const ALT=['Front page: can you help us open the big door?','Word games: which words go together, and big words','Picture crossword and picture sums','Mystery comic: who knocked down the castle?','Picture sudoku, number sudoku and draw it in one go','Race to the Top board game, left half','Race to the Top board game, right half','Number games: the coin machine, move one stick, make 24','Make a brainrot character','Glitched, a new comic','Puzzles by you','Back page: the secret word, a magic trick and the answers'];
+const Q=new URLSearchParams(location.search),ISSUE=Math.min(4,Math.max(1,parseInt(Q.get('issue'))||1)),VB=Q.get('v')==='b',DIR=`issues/${ISSUE}/`,F=p=>p===10&&VB?'10b':p;
+const ALTS=[["Cover, issue 1: Player Three, The Signal. Riddle and secret letter 1", "Comic: Player Three part 1, The Signal", "Word Wars: word ladders, hidden animals, word snake", "Code Room: number code joke and crew message", "Sharp Eyes: lava maze, spot the difference, what comes next", "Ranked Run board game, squares 1 to 20", "Ranked Run board game, squares 21 to 40, question cards and bonus riddle", "Logic Lab: mini sudoku, magic triangle, slime finder", "Number Crunch: crack the safe, make 24, move one stick, join the pairs", "Duo Mission: Radio Link", "Your Turn: Buffer comic, competitions, suggestion box and entry slip", "The Vault: password, sticker club, mind hack and answers"], ["Cover, issue 2: Player Three, Glitch. Riddle and secret letter 1", "Comic: Player Three part 2, Glitch", "Word Wars: word ladders, hidden animals, word snake", "Code Room: shift code joke, crew message, robot sum", "Sharp Eyes: lava maze, spot the difference, count the blocks", "Vault Hunt battle game, player 1", "Vault Hunt battle game, player 2, and bonus riddle", "Logic Lab: mini sudoku, magic triangle, city skyline", "Number Crunch: crack the safe, make 24, who won the race, seesaw sums", "Duo Mission: Split Safe", "Your Turn: Buffer comic, competitions, suggestion box and entry slip", "The Vault: password, sticker club, mind hack and answers"], ["Cover, issue 3: Player Three, Shadow. Riddle and secret letter 1", "Comic: Player Three part 3, Shadow", "Word Wars: word ladders, hidden animals, word snake", "Code Room: pigpen code joke, crew message, mirror message", "Sharp Eyes: lava maze, spot the difference, super close-up", "Box Battle game board", "Box Battle rematch board and bonus riddle", "Logic Lab: mini sudoku, magic triangle, six crowns", "Number Crunch: crack the safe, make 24, move one stick, slime jugs", "Duo Mission: Describe It", "Your Turn: Buffer comic, competitions, suggestion box and entry slip", "The Vault: password, sticker club, mind hack and answers"], ["Cover, issue 4: Player Three, Reboot. Riddle and secret letter 1", "Comic: Player Three part 4, Reboot", "Word Wars: word ladders, hidden animals, word snake", "Code Room: grid code joke and crew message", "Sharp Eyes: lava maze, spot the difference, what comes next", "Escape the Tower board game, floors 1 to 20", "Escape the Tower board game, floors 21 to 40, question cards and bonus riddle", "Logic Lab: mini sudoku, magic triangle, night bridge", "Number Crunch: crack the safe, make 24, camping trip, seesaw sums", "Duo Mission: Split Alibi", "Your Turn: Buffer comic, competitions, suggestion box and entry slip", "The Vault: password, sticker club, mind hack and answers"]];
+const ALT=ALTS[ISSUE-1].map((a,k)=>k===9?a+(VB?', version B':', version A'):a);
 const $=s=>document.getElementById(s),N=12,L=6,W=1,H=2543/1800,PI=Math.PI;
 const view=$('view'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,mix=(a,b,t)=>a+(b-a)*t;
 
 // ---------- printing uses the clean, bright pages ----------
 let printReady=null;
-const loadPrint=()=>printReady||=Promise.all(ALT.map((a,k)=>{const i=new Image();i.src=`pages/${k+1}.jpg`;i.alt=`Page ${k+1}. ${a}`;$('paper').append(i);return i.decode().catch(()=>{})}));
+const loadPrint=()=>printReady||=Promise.all(ALT.map((a,k)=>{const i=new Image();i.src=`${DIR}pages/${F(k+1)}.jpg`;i.alt=`Page ${k+1}. ${a}`;$('paper').append(i);return i.decode().catch(()=>{})}));
 $('print').onclick=()=>loadPrint().then(()=>print());
 addEventListener('beforeprint',loadPrint);
 
@@ -39,7 +41,7 @@ for(let i=0;i<L;i++){
   f.castShadow=f.receiveShadow=b.receiveShadow=true;f.frustumCulled=b.frustumCulled=false;book.add(f,b);
   leaves.push({P,Nn,f,b,g:f.geometry,seed:i*1.7,w:W*(1-.0035*((i*37%5)/5)),dy:((i*53%7)/7-.5)*.006,tex:[0,0]});
 }
-function need(p){if(p<1||p>N)return;const l=leaves[(p-1)>>1],s=(p-1)&1;if(l.tex[s])return;l.tex[s]=1;const t=tex(`tex/${p}.jpg`,()=>{const m=(s?l.b:l.f).material;m.map=t;m.color.set(0xffffff);m.needsUpdate=true})}
+function need(p){if(p<1||p>N)return;const l=leaves[(p-1)>>1],s=(p-1)&1;if(l.tex[s])return;l.tex[s]=1;const t=tex(`${DIR}tex/${F(p)}.jpg`,()=>{const m=(s?l.b:l.f).material;m.map=t;m.color.set(0xffffff);m.needsUpdate=true})}
 
 /* State, all animated:
    fold  1 = folded in half, 0 = unfolded
@@ -140,7 +142,7 @@ const ray=new T.Raycaster();
 function tap(e){if(anim)return;const r=view.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
   const s=steps[at],m=[];for(const p of s.p){const l=leaves[(p-1)>>1];l.g.computeBoundingSphere();l.b.geometry.computeBoundingSphere();m.push((p-1)&1?l.b:l.f)}
   const h=ray.intersectObjects(m)[0];if(!h)return;if(s.folded)return go(1);big(s.p[m.indexOf(h.object)],h.uv.x,1-h.uv.y)}
-function big(p,fx,fy){const im=$('scroll').firstChild;im.src=`paper/${p}.jpg`;im.alt=`Page ${p}. ${ALT[p-1]}`;$('zoom').showModal();
+function big(p,fx,fy){const im=$('scroll').firstChild;im.src=`${DIR}pages/${F(p)}.jpg`;im.alt=`Page ${p}. ${ALT[p-1]}`;$('zoom').showModal();
   const c=$('scroll'),put=()=>{c.scrollLeft=fx*im.offsetWidth-c.clientWidth/2;c.scrollTop=fy*im.offsetHeight-c.clientHeight/2};im.decode().then(put,put)}
 $('close').onclick=$('scroll').firstChild.onclick=()=>$('zoom').close();
 function resize(){layout();anim=null;Object.assign(st,{fold:steps[at].fold,open:steps[at].open});now_=aim(steps[at]);ui();kick()}

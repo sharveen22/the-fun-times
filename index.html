@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The Fun Times</title>
-<meta name="description" content="Puzzles, games and comics. Open up issue 1!">
-<meta property="og:title" content="The Fun Times, issue 1">
-<meta property="og:description" content="Puzzles, games and comics. Can you open the big door?">
+<meta name="description" content="Puzzles, games and comics, every week. January 2027: issues 1 to 4.">
+<meta property="og:title" content="The Fun Times · January 2027">
+<meta property="og:description" content="Puzzles, games and comics. Can you open the Vault?">
 <link rel="icon" href="cover.jpg">
 <style>
 *{box-sizing:border-box}
@@ -29,6 +29,12 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 @media(min-width:1300px){#scroll img{width:1300px}}
 #close{position:fixed;top:14px;right:14px}
 #paper{display:none}
+#issues{position:absolute;top:10px;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 10px;z-index:2}
+#issues a{text-decoration:none;font-size:15px;min-height:38px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;background:rgba(30,18,10,.72);color:#fff}
+#issues a[aria-current]{background:#FFD800;color:#222}
+#issues .ab{background:#f3eee0;color:#222}
+#tip{top:58px!important}
+@media(max-width:820px){#tip{top:104px!important}}
 @media(max-width:800px){#print{display:none}.b{padding:0 16px;font-size:18px}#where{min-width:96px;font-size:16px}}
 .flat{overflow:auto!important}
 .flat #view,.flat nav,.flat #tip{display:none}
@@ -46,6 +52,7 @@ html,body{display:block;height:auto;overflow:visible;background:#fff}
 </head>
 <body>
 <main id="view" tabindex="0" role="img" aria-label="The Fun Times newspaper, folded in half on a table"></main>
+<div id="issues" role="navigation" aria-label="Choose an issue"></div>
 <p id="tip">Tap the paper to open it!</p>
 <nav aria-label="Turn the pages">
 <button class="b" id="prev">Back</button>
@@ -55,6 +62,13 @@ html,body{display:block;height:auto;overflow:visible;background:#fff}
 <button class="b" id="print">Print it</button>
 <dialog id="zoom" aria-label="Big page"><div id="scroll"><img alt=""></div><button class="b" id="close">Close</button></dialog>
 <div id="paper"></div>
-<script type="module" src="paper.js?v=2"></script>
+<script>
+(()=>{const q=new URLSearchParams(location.search),n=Math.min(4,Math.max(1,parseInt(q.get('issue'))||1)),b=q.get('v')==='b',e=document.getElementById('issues');
+const d=['4 Jan','11 Jan','18 Jan','25 Jan'];
+for(let i=1;i<=4;i++){const a=document.createElement('a');a.href=`?issue=${i}`;a.textContent=`Issue ${i} · ${d[i-1]}`;if(i===n)a.setAttribute('aria-current','page');e.append(a)}
+const t=document.createElement('a');t.className='ab';t.href=`?issue=${n}${b?'':'&v=b'}`;t.textContent=`Page 10: version ${b?'B':'A'} (switch)`;e.append(t);
+document.title=`The Fun Times · Issue ${n}`})();
+</script>
+<script type="module" src="paper.js?v=3"></script>
 </body>
 </html>
