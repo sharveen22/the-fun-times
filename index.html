@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The Fun Times</title>
-<meta name="description" content="Puzzles, games and comics, every week. January 2027: issues 1 to 4.">
+<meta name="description" content="Puzzles, games and comics, every Sunday. January 2027: issues 1 to 4.">
 <meta property="og:title" content="The Fun Times · January 2027">
 <meta property="og:description" content="Puzzles, games and comics. Can you open the Vault?">
 <link rel="icon" href="cover.jpg">
@@ -63,12 +63,14 @@ html,body{display:block;height:auto;overflow:visible;background:#fff}
 <dialog id="zoom" aria-label="Big page"><div id="scroll"><img alt=""></div><button class="b" id="close">Close</button></dialog>
 <div id="paper"></div>
 <script>
-(()=>{const q=new URLSearchParams(location.search),n=Math.min(4,Math.max(1,parseInt(q.get('issue'))||1)),b=q.get('v')==='b',e=document.getElementById('issues');
-const d=['4 Jan','11 Jan','18 Jan','25 Jan'];
-for(let i=1;i<=4;i++){const a=document.createElement('a');a.href=`?issue=${i}`;a.textContent=`Issue ${i} · ${d[i-1]}`;if(i===n)a.setAttribute('aria-current','page');e.append(a)}
-const t=document.createElement('a');t.className='ab';t.href=`?issue=${n}${b?'':'&v=b'}`;t.textContent=`Page 10: version ${b?'B':'A'} (switch)`;e.append(t);
-document.title=`The Fun Times · Issue ${n}`})();
+(()=>{const q=new URLSearchParams(location.search),n=Math.min(4,Math.max(1,parseInt(q.get('issue'))||1)),b=q.get('v')==='b',lt=q.get('ed')==='light',e=document.getElementById('issues');
+const d=['Sun 3 Jan','Sun 10 Jan','Sun 17 Jan','Sun 24 Jan'],u=(i,bb,ll)=>`?issue=${i}${bb?'&v=b':''}${ll?'&ed=light':''}`;
+for(let i=1;i<=4;i++){const a=document.createElement('a');a.href=u(i,b,lt);a.textContent=`Issue ${i} · ${d[i-1]}`;if(i===n)a.setAttribute('aria-current','page');e.append(a)}
+const t=document.createElement('a');t.className='ab';t.href=u(n,!b,lt);t.textContent=`Page 10: version ${b?'B':'A'} (switch)`;e.append(t);
+const l=document.createElement('a');l.className='ab';l.href=u(n,b,!lt);l.textContent=lt?'Switch to night edition':'Switch to light print edition';e.append(l);
+const pl=document.createElement('a');pl.className='ab';pl.href='puzzles.html';pl.textContent='Puzzle list + levels';e.append(pl);
+document.title=`The Fun Times · Issue ${n}${lt?' · print edition':''}`})();
 </script>
-<script type="module" src="paper.js?v=3"></script>
+<script type="module" src="paper.js?v=6"></script>
 </body>
 </html>
